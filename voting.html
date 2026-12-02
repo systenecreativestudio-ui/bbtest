@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fan Voting | BiggBossM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">BB</span><span>BIGGBOSSM<small>BIGG BOSS MALAYALAM 8 · FAN HUB</small></span></a>
+  <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+  <nav class="nav"><a href="index.html">Home</a><a class="active" href="voting.html">Fan Voting</a><a href="live.html">Live Player</a></nav>
+</header>
+
+<main class="narrow-page">
+  <section class="page-title">
+    <p class="eyebrow">UNOFFICIAL FAN POLL</p>
+    <h1>WHO IS YOUR<br><span>FAVOURITE?</span></h1>
+    <p>നിങ്ങളുടെ വോട്ട് ആർക്കാണ്?</p>
+  </section>
+
+  <section class="poll-panel">
+    <div class="poll-top"><div><span class="live-dot"></span> CURRENT FAN POLL</div><span class="small-muted">ONE VOTE PER BROWSER</span></div>
+    <h2>Choose your favourite contestant</h2>
+    <div id="contestants" class="contestant-list"></div>
+    <div class="poll-total"><span>Total fan votes on this device</span><strong id="totalVotes">0</strong></div>
+    <p class="notice">Demo poll: votes are saved only in this browser. They are not shared with other visitors and can be cleared by the visitor. For a public poll with shared live results, connect a database or use a voting service.</p>
+    <button class="text-button" id="resetPoll" type="button">Reset this browser's demo poll</button>
+  </section>
+</main>
+<footer>Unofficial fan poll · For entertainment and discussion only.</footer>
+<script src="config.js"></script>
+<script>
+const contestants = [
+  {en:"Shijin", ml:"ഷിജിൻ"},
+  {en:"Neha", ml:"നേഹ"},
+  {en:"Mridhula", ml:"മൃദുല"},
+  {en:"Gautham", ml:"ഗൗതം"},
+  {en:"Rahul Eashwar", ml:"രാഹുൽ ഈശ്വർ"},
+  {en:"Vipin", ml:"വിപിൻ"}
+];
+const KEY = "biggbossm_demo_poll_v1";
+let data = JSON.parse(localStorage.getItem(KEY) || '{"votes":{},"voted":false}');
+function renderPoll() {
+  const total = Object.values(data.votes).reduce((sum,n)=>sum+n,0);
+  document.getElementById("totalVotes").textContent = total;
+  document.getElementById("contestants").innerHTML = contestants.map((c,i) => {
+    const count = data.votes[c.en] || 0;
+    const pct = total ? Math.round(count / total * 100) : 0;
+    return `<article class="contestant">
+      <div class="contestant-info"><div><strong>${c.en}</strong><span>${c.ml}</span></div><b>${pct}%</b></div>
+      <div class="vote-track"><div style="width:${pct}%"></div></div>
+      <button class="vote-button" data-name="${c.en}" ${data.voted ? "disabled" : ""}>${data.voted ? "VOTE SUBMITTED" : "VOTE FOR " + c.en.toUpperCase()}</button>
+    </article>`;
+  }).join("");
+  document.querySelectorAll(".vote-button:not(:disabled)").forEach(btn => btn.addEventListener("click", () => {
+    if (data.voted) return;
+    data.votes[btn.dataset.name] = (data.votes[btn.dataset.name] || 0) + 1;
+    data.voted = true;
+    localStorage.setItem(KEY, JSON.stringify(data));
+    renderPoll();
+  }));
+}
+document.getElementById("resetPoll").addEventListener("click", () => {
+  if (confirm("Clear this browser's demo vote?")) {
+    data = {votes:{},voted:false};
+    localStorage.removeItem(KEY);
+    renderPoll();
+  }
+});
+renderPoll();
+</script>
+</body>
+</html>

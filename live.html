@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Player | BiggBossM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">BB</span><span>BIGGBOSSM<small>BIGG BOSS MALAYALAM 8 · FAN HUB</small></span></a>
+  <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+  <nav class="nav"><a href="index.html">Home</a><a href="voting.html">Fan Voting</a><a class="active" href="live.html">Live Player</a></nav>
+</header>
+
+<main class="narrow-page">
+  <section class="page-title">
+    <p class="eyebrow"><span class="live-dot"></span> STREAM PLAYER</p>
+    <h1>BIGGBOSSM<br><span>LIVE VIDEO</span></h1>
+    <p>Fan stream player page</p>
+  </section>
+
+  <section class="player-panel">
+    <div class="player-frame">
+      <video id="liveVideo" controls autoplay muted playsinline preload="none">
+        <source id="videoSource" src="" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+      <div id="playerMessage" class="player-message">Add your Restream MP4 preview or playback URL in <code>config.js</code>.</div>
+    </div>
+    <p class="notice">This page uses a direct MP4 video URL. A Restream preview link may be temporary and may stop working when the preview ends or the URL expires. Use an official, stable playback/embed URL for continuous public streaming. Do not publish your stream key.</p>
+    <a class="button primary full-button" id="openStream" href="#" target="_blank" rel="noopener">OPEN STREAM LINK</a>
+  </section>
+</main>
+<footer>Unofficial fan-made website · No official episode footage or audio is provided by this page.</footer>
+<script src="config.js"></script>
+<script>
+const url = (window.BIGGBOSSM_CONFIG && window.BIGGBOSSM_CONFIG.restreamVideoUrl) || "";
+const video = document.getElementById("liveVideo");
+const source = document.getElementById("videoSource");
+const message = document.getElementById("playerMessage");
+const open = document.getElementById("openStream");
+if (url && url.startsWith("https://")) {
+  source.src = url;
+  video.load();
+  message.hidden = true;
+  open.href = url;
+  video.addEventListener("error", () => {
+    message.hidden = false;
+    message.textContent = "The video URL could not be played. It may have expired or may block playback on external websites.";
+  });
+} else {
+  open.hidden = true;
+}
+</script>
+</body>
+</html>
